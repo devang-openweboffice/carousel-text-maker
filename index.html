@@ -22,8 +22,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system
 h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
 h2{font-size:20px;margin:0 0 12px;font-weight:600}
 p{margin:0 0 10px}.mute{color:var(--mute)}.small{font-size:14px}
-.strip{display:flex;gap:var(--gap,6px);overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity}
-.slide{flex:none;position:relative;height:clamp(240px,46vh,440px);border-radius:6px;overflow:hidden;cursor:grab;outline:3px solid transparent;outline-offset:2px;scroll-snap-align:start;background:#000;touch-action:none}
+.stripwrap{position:relative}
+.strip{display:flex;gap:var(--gap,6px);overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.nav{position:absolute;top:calc(50% - 30px);width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;z-index:2;cursor:pointer}
+.nav.prev{left:6px}.nav.next{right:6px}.nav:hover{background:rgba(0,0,0,.75)}
+@media(max-width:600px){.slide{height:auto;width:80vw}.slide canvas{width:100%;height:auto}}
+.slide{flex:none;position:relative;height:clamp(240px,46vh,440px);border-radius:6px;overflow:hidden;cursor:grab;outline:3px solid transparent;outline-offset:2px;scroll-snap-align:start;background:#000;touch-action:pan-x pan-y}
+.slide.panmode{touch-action:none;cursor:move}
+#panBtn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .slide.sel{outline-color:var(--redink)}
 .slide canvas{display:block;height:100%;width:auto}
 .slide b{position:absolute;left:8px;top:8px;font:600 12px Outfit;background:rgba(0,0,0,.55);color:#fff;padding:2px 8px;border-radius:20px}
@@ -61,13 +67,13 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 </section>
 
 <section class="band" style="padding-top:8px;padding-bottom:4px">
-  <div class="strip" id="strip"></div>
+  <div class="stripwrap"><button class="nav prev" id="prev" aria-label="Previous slide">‹</button><div class="strip" id="strip"></div><button class="nav next" id="next" aria-label="Next slide">›</button></div>
   <div class="bar">
     <label class="btn primary">＋ Add photos<input type="file" id="files" accept="image/*" multiple></label>
     <button id="addEmpty">＋ Empty slide</button>
     <button id="reset">↺ Reset</button>
     <label class="chk" style="margin:0"><input type="checkbox" id="seams" checked> Show gaps between slides</label>
-    <span class="mute small">Drag a slide's photo to move it. Click a slide to edit it.</span>
+    <span class="mute small">Swipe or use ‹ › to see all slides. Tap a slide to edit it.</span>
   </div>
   <div class="confirm" id="confirm" hidden role="alertdialog" aria-label="Reset slides"><span>Remove all photos and start with new ones? Your text settings stay.</span><button class="primary" id="resetYes">Yes, reset</button><button id="resetNo">Cancel</button></div>
   <div class="drop" id="drop">Or drop photos anywhere on this page. They fill empty slides first, in order.</div>
@@ -87,6 +93,7 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
       <button id="left" aria-label="Move slide left">◀ Move</button>
       <button id="right" aria-label="Move slide right">Move ▶</button>
       <button id="remove">Remove</button>
+      <button id="panBtn" aria-pressed="false">✋ Move photo by dragging</button>
     </div>
     <label for="ratio" style="margin-top:18px">Post size</label>
     <select id="ratio">
@@ -169,7 +176,7 @@ const $=id=>document.getElementById(id);
 const W=1080, PS=0.4;
 const S={H:1350,span:4,script:'Diljit',lead:'ne dil j',stretch:'e',tail:'et liya',sfont:'Great Vibes',bfont:'Montserrat',size:1,height:48,wave:1,tilt:1,scol:'#d0142a',tcol:'#ffffff',heart:true,shadow:true,icons:true,stkPos:27,stkSize:1};
 try{Object.assign(S,JSON.parse(localStorage.getItem('ctm')||'{}'))}catch(e){}
-let slides=[], sel=0, downloads=null, STK=null;
+let slides=[], sel=0, downloads=null, STK=null, PAN=false;
 const keys=['script','lead','stretch','tail','sfont','bfont','size','height','wave','tilt','scol','tcol'];
 for(let n=2;n<=10;n++)$('span').insertAdjacentHTML('beforeend',`<option value="${n}">${n} slides</option>`);
 const blank=()=>({img:null,zoom:1,x:50,y:50});
@@ -255,7 +262,9 @@ function buildStrip(){
     const cv=document.createElement('canvas');cv.width=Math.round(W*PS);cv.height=Math.round(S.H*PS);
     d.append(cv);d.insertAdjacentHTML('beforeend',`<b>${i+1}</b>`);
     let drag=null;
-    d.addEventListener('pointerdown',e=>{if(sel!==i){sel=i;buildStrip();syncSlide();return}drag={x:e.clientX,y:e.clientY};d.setPointerCapture(e.pointerId)});
+    if(i===sel&&PAN)d.classList.add('panmode');
+    d.addEventListener('click',()=>{if(sel!==i){sel=i;buildStrip();syncSlide()}});
+    d.addEventListener('pointerdown',e=>{if(sel!==i)return;if(e.pointerType!=='mouse'&&!PAN)return;drag={x:e.clientX,y:e.clientY};d.setPointerCapture(e.pointerId)});
     d.addEventListener('pointermove',e=>{if(!drag||!sl.img)return;const w=d.clientWidth,h=d.clientHeight;
       sl.x=Math.min(100,Math.max(0,sl.x-(e.clientX-drag.x)/w*140));sl.y=Math.min(100,Math.max(0,sl.y-(e.clientY-drag.y)/h*140));
       drag={x:e.clientX,y:e.clientY};render(cv.getContext('2d'),i,PS);syncSlide()});
@@ -279,6 +288,9 @@ async function addFiles(list){
 }
 $('files').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 $('replace').onchange=async e=>{const f=e.target.files[0];if(f){const im=await loadImg(f);if(im){Object.assign(slides[sel],blank(),{img:im});redraw();syncSlide()}}e.target.value=''};
+$('panBtn').onclick=()=>{PAN=!PAN;$('panBtn').setAttribute('aria-pressed',PAN);$('panBtn').textContent=PAN?'✓ Done moving photo':'✋ Move photo by dragging';buildStrip()};
+const step=dir=>{const st=$('strip'),f=st.querySelector('.slide');const w=f?f.getBoundingClientRect().width+6:300;st.scrollBy({left:dir*w,behavior:'smooth'})};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('reset').onclick=()=>{$('confirm').hidden=false;$('resetYes').focus()};
 $('resetNo').onclick=()=>{$('confirm').hidden=true};
 $('resetYes').onclick=()=>{slides.forEach(sl=>{if(sl.img)try{URL.revokeObjectURL(sl.img.src)}catch(e){}});slides=[];sel=0;ensure();$('confirm').hidden=true;redraw();syncSlide();msg('Cleared. Add your new photos.');try{$('files').click()}catch(e){}};
