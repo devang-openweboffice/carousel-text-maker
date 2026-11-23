@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free tool: add flowing curved script text across Instagram carousel slides, then download them ready to post.">
+<title>Carousel Text Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Dancing+Script:wght@600&family=Great+Vibes&family=Pacifico&family=Montserrat:wght@500;600&family=Poppins:wght@500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: backstage night — confident, simple, made for posting fast
+   IDEA: a stage-side light table where your slides sit in a row and one line of script runs across them
+   PICTURE: the live carousel strip itself, large, at the top
+   COLOUR and TYPE: deep plum ground, white ink, concert red accent; Outfit for UI, the script font only inside the slides
+   LAYOUT: modest title, strip, then two columns of controls (slide / text), download bar, posting steps */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1f4,#160c14);--panel:light-dark(#ffffff,#22141f);--line:light-dark(#e3d6de,#3a2535);--ink:light-dark(#1d1219,#f7eef3);--mute:light-dark(#6d5a66,#b9a3b2);--red:#d0142a;--redink:light-dark(#b0101f,#ff5d6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
+h2{font-size:20px;margin:0 0 12px;font-weight:600}
+p{margin:0 0 10px}.mute{color:var(--mute)}.small{font-size:14px}
+.strip{display:flex;gap:var(--gap,6px);overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity}
+.slide{flex:none;position:relative;height:clamp(240px,46vh,440px);border-radius:6px;overflow:hidden;cursor:grab;outline:3px solid transparent;outline-offset:2px;scroll-snap-align:start;background:#000;touch-action:none}
+.slide.sel{outline-color:var(--redink)}
+.slide canvas{display:block;height:100%;width:auto}
+.slide b{position:absolute;left:8px;top:8px;font:600 12px Outfit;background:rgba(0,0,0,.55);color:#fff;padding:2px 8px;border-radius:20px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;max-width:1240px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input[type=text],select{width:100%;font:16px Outfit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
+input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:10px;background:none;padding:3px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+@media(max-width:520px){.row,.row3{grid-template-columns:minmax(0,1fr)}}
+button,.btn{font:500 15px Outfit;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--redink)}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--redink);outline-offset:2px}
+.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.primary:hover{background:#a90f21}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--redink)}.confirm[hidden]{display:none}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--mute);margin-top:12px}
+.drop.on{border-color:var(--redink);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;margin-top:14px}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+#msg{min-height:22px;font-size:14px;color:var(--redink)}
+ol{margin:0;padding-left:22px}ol li{margin:4px 0}
+.steps{max-width:1240px}
+</style>
+</head>
+<body>
+<section class="band" style="padding-bottom:6px">
+  <h1>Carousel text maker</h1>
+  <p class="mute">Add your photos, and one line of script text flows across the slides. Then download them ready to post.</p>
+</section>
+
+<section class="band" style="padding-top:8px;padding-bottom:4px">
+  <div class="strip" id="strip"></div>
+  <div class="bar">
+    <label class="btn primary">＋ Add photos<input type="file" id="files" accept="image/*" multiple></label>
+    <button id="addEmpty">＋ Empty slide</button>
+    <button id="reset">↺ Reset</button>
+    <label class="chk" style="margin:0"><input type="checkbox" id="seams" checked> Show gaps between slides</label>
+    <span class="mute small">Drag a slide's photo to move it. Click a slide to edit it.</span>
+  </div>
+  <div class="confirm" id="confirm" hidden role="alertdialog" aria-label="Reset slides"><span>Remove all photos and start with new ones? Your text settings stay.</span><button class="primary" id="resetYes">Yes, reset</button><button id="resetNo">Cancel</button></div>
+  <div class="drop" id="drop">Or drop photos anywhere on this page. They fill empty slides first, in order.</div>
+</section>
+
+<section class="band">
+<div class="grid">
+  <div class="card">
+    <h2 id="selTitle">Slide 1</h2>
+    <label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+    <div class="row">
+      <div><label for="px">Left / right</label><input type="range" id="px" min="0" max="100" value="50"></div>
+      <div><label for="py">Up / down</label><input type="range" id="py" min="0" max="100" value="50"></div>
+    </div>
+    <div class="bar" style="margin-top:14px">
+      <label class="btn">Replace photo<input type="file" id="replace" accept="image/*"></label>
+      <button id="left" aria-label="Move slide left">◀ Move</button>
+      <button id="right" aria-label="Move slide right">Move ▶</button>
+      <button id="remove">Remove</button>
+    </div>
+    <label for="ratio" style="margin-top:18px">Post size</label>
+    <select id="ratio">
+      <option value="1350">Portrait 4:5 (1080×1350), best for feeds</option>
+      <option value="1440">Tall 3:4 (1080×1440)</option>
+      <option value="1080">Square 1:1 (1080×1080)</option>
+    </select>
+    <p class="small mute" style="margin-top:12px">Have a video slide? Leave an empty slide in its place. The zip also has the text as transparent PNG layers, so you can put that slide's text over your video in Edits.</p>
+  </div>
+
+  <div class="card">
+    <h2>Flowing text</h2>
+    <div class="row">
+      <div><label for="script">Script word</label><input type="text" id="script" value="Diljit"></div>
+      <div><label for="span">Text runs across</label><select id="span"></select></div>
+    </div>
+    <div class="row3">
+      <div><label for="lead">Before the stretch</label><input type="text" id="lead" value="ne dil j"></div>
+      <div><label for="stretch">Letter to stretch</label><input type="text" id="stretch" value="e" maxlength="3"></div>
+      <div><label for="tail">After the stretch</label><input type="text" id="tail" value="et liya"></div>
+    </div>
+    <p class="small mute" style="margin-top:8px">The stretch letter repeats to fill the wave. It reads like "ne dil jeeee…eeet liya".</p>
+    <div class="row">
+      <div><label for="sfont">Script font</label><select id="sfont"><option>Great Vibes</option><option>Allura</option><option>Dancing Script</option><option>Pacifico</option></select></div>
+      <div><label for="bfont">Line font</label><select id="bfont"><option>Montserrat</option><option>Poppins</option><option>Outfit</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="size">Text size</label><input type="range" id="size" min="0.6" max="1.6" step="0.01" value="1"></div>
+      <div><label for="height">Height on slide</label><input type="range" id="height" min="20" max="80" value="48"></div>
+      <div><label for="wave">Wave</label><input type="range" id="wave" min="0" max="2" step="0.01" value="1"></div>
+      <div><label for="tilt">Rise</label><input type="range" id="tilt" min="-1" max="2" step="0.01" value="1"></div>
+    </div>
+    <div class="bar" style="margin-top:12px">
+      <span class="small mute">Script</span><input type="color" id="scol" value="#d0142a" aria-label="Script colour">
+      <span class="small mute">Line</span><input type="color" id="tcol" value="#ffffff" aria-label="Line colour">
+      <label class="chk" style="margin:0"><input type="checkbox" id="heart" checked> Hearts</label>
+      <label class="chk" style="margin:0"><input type="checkbox" id="shadow" checked> Soft shadow</label>
+      <label class="chk" style="margin:0"><input type="checkbox" id="icons" checked> 🎤 mic, ♫ note &amp; small ❤️</label>
+    </div>
+    <h2 style="margin-top:20px">Sticker on the line</h2>
+    <p class="small mute">Add a cut-out PNG with a see-through background. It stands on the "eeee" line.</p>
+    <div class="bar">
+      <label class="btn">＋ Add sticker<input type="file" id="stk" accept="image/png,image/webp,image/*"></label>
+      <button id="stkRemove">Remove sticker</button>
+    </div>
+    <div class="row">
+      <div><label for="stkPos">Where on the line</label><input type="range" id="stkPos" min="0" max="100" step="0.5" value="27"></div>
+      <div><label for="stkSize">Sticker size</label><input type="range" id="stkSize" min="0.4" max="2" step="0.01" value="1"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="bar">
+    <button class="primary" id="zip">Download all slides (.zip)</button>
+    <button id="one">Download this slide</button>
+    <span id="msg" role="status"></span>
+  </div>
+</section>
+
+<section class="band steps" style="padding-top:0">
+  <div class="card">
+    <h2>Post it on Instagram</h2>
+    <ol>
+      <li>Unzip and move the <b>slide-01, slide-02…</b> images to your phone (AirDrop works).</li>
+      <li>In Instagram, tap <b>＋</b> → <b>Post</b>, then the multi-select icon.</li>
+      <li>Tap the slides <b>in number order</b> (up to 20), so the text joins up from one to the next.</li>
+      <li>Keep the crop at 4:5 (or whatever size you picked here), then tap <b>Next</b>.</li>
+      <li>Add music and your caption, then <b>Share</b>.</li>
+    </ol>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=1080, PS=0.4;
+const S={H:1350,span:4,script:'Diljit',lead:'ne dil j',stretch:'e',tail:'et liya',sfont:'Great Vibes',bfont:'Montserrat',size:1,height:48,wave:1,tilt:1,scol:'#d0142a',tcol:'#ffffff',heart:true,shadow:true,icons:true,stkPos:27,stkSize:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ctm')||'{}'))}catch(e){}
+let slides=[], sel=0, downloads=null, STK=null;
+const keys=['script','lead','stretch','tail','sfont','bfont','size','height','wave','tilt','scol','tcol'];
+for(let n=2;n<=10;n++)$('span').insertAdjacentHTML('beforeend',`<option value="${n}">${n} slides</option>`);
+const blank=()=>({img:null,zoom:1,x:50,y:50});
+function ensure(){while(slides.length<Math.max(S.span,1))slides.push(blank());if(sel>=slides.length)sel=slides.length-1}
+
+function syncInputs(){
+  keys.forEach(k=>$(k).value=S[k]);$('span').value=S.span;$('ratio').value=S.H;$('heart').checked=S.heart;$('shadow').checked=S.shadow;$('icons').checked=S.icons!==false;$('stkPos').value=S.stkPos??27;$('stkSize').value=S.stkSize??1;
+}
+function save(){try{localStorage.setItem('ctm',JSON.stringify(S))}catch(e){}}
+
+const mc=document.createElement('canvas').getContext('2d');
+let G=null;
+function geo(){
+  const H=S.H,k=S.size,sf=230*k,bf=52*k;
+  mc.font=`${sf}px "${S.sfont}"`;const sw=mc.measureText(S.script).width;
+  const baseY=H*S.height/100, sx=70*k;
+  const x0=sx+sw+(S.script?24*k:0), y0=baseY+38*k;
+  const x1=(S.span-1)*W+W*0.66;
+  const A=0.12*H*S.wave, R=0.2*H*S.tilt, f=0.275*S.span, ph=0.15;
+  const P=u=>[x0+u*(x1-x0), y0+A*(Math.sin(u*Math.PI*2*f+ph)-Math.sin(ph))-R*u];
+  const N=2400, pts=[], L=[0];
+  for(let i=0;i<=N;i++)pts.push(P(i/N));
+  for(let i=1;i<=N;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const at=s=>{let lo=0,hi=N;while(lo<hi){const m=(lo+hi)>>1;if(L[m]<s)lo=m+1;else hi=m}
+    const i=Math.max(1,Math.min(N,lo)),a=pts[i-1],b=pts[i];return[b[0],b[1],Math.atan2(b[1]-a[1],b[0]-a[0])]};
+  mc.font=`500 ${bf}px "${S.bfont}"`;
+  const tr=2*k, adv=c=>mc.measureText(c).width+tr, wsum=t=>[...t].reduce((a,c)=>a+adv(c),0);
+  const st=S.stretch||'e', we=wsum(st);
+  const MIC='\u{1F3A4}', micw=S.icons?adv(MIC)*1.45+6*k:0;
+  const room=L[N]-wsum(S.lead)-wsum(S.tail)-micw-(S.heart?70*k:10);
+  const reps=Math.max(2,Math.floor(room/we));
+  const ra=Math.round(reps*0.38);
+  const text=S.lead+st.repeat(ra)+(S.icons?MIC:'')+st.repeat(reps-ra)+S.tail;
+  const glyphs=[];let cur=0;
+  for(const c of text){const a=c.length>1?adv(c)*1.45+6*k:adv(c);const[x,y,r]=at(cur+a/2);glyphs.push({c,x,y,r,a});cur+=a}
+  const end=at(Math.min(L[N],cur+36*k));
+  const deco=[];
+  if(S.icons){const n=at(L[N]*0.2);deco.push({t:'note',x:n[0]-Math.sin(n[2])*64*k,y:n[1]+Math.cos(n[2])*64*k,r:n[2]});
+    const h=at(L[N]*0.43);deco.push({t:'heart',x:h[0]+Math.sin(h[2])*58*k,y:h[1]-Math.cos(h[2])*58*k,r:h[2]})}
+  G={sf,bf,sw,sx,baseY,glyphs,end,k,deco,at,LT:L[N]};
+}
+
+function heart(c,x,y,s,col,rot){
+  c.save();c.translate(x,y);c.rotate(rot||0);c.scale(s/34,s/34);c.fillStyle=col;c.beginPath();
+  c.moveTo(0,12);c.bezierCurveTo(-22,-2,-15,-24,0,-11);c.bezierCurveTo(15,-24,22,-2,0,12);c.fill();c.restore();
+}
+function drawText(c,i){
+  if(i>=S.span)return;
+  const g=G,k=g.k;c.save();c.translate(-i*W,0);
+  const sh=(b)=>{if(S.shadow){c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=b;c.shadowOffsetY=3*k}};
+  if(i===0&&S.script){sh(16*k);c.fillStyle=S.scol;c.font=`${g.sf}px "${S.sfont}"`;c.textBaseline='alphabetic';c.fillText(S.script,g.sx,g.baseY);
+    if(S.heart)heart(c,g.sx+g.sw-6*k,g.baseY-g.sf*0.62,46*k,S.scol,0.18)}
+  sh(9*k);c.fillStyle=S.tcol;c.font=`500 ${g.bf}px "${S.bfont}"`;c.textBaseline='middle';
+  const lo=i*W-120,hi=(i+1)*W+120;
+  const bfont=c.font;for(const q of g.glyphs){if(q.x<lo||q.x>hi)continue;c.save();c.translate(q.x,q.y);c.rotate(q.r);if(q.c.length>1){c.font=`${g.bf*1.45}px sans-serif`;const w=c.measureText(q.c).width;c.fillText(q.c,-w/2,0);c.font=bfont}else c.fillText(q.c,-q.a/2,0);c.restore()}
+  for(const d of g.deco){if(d.x<lo||d.x>hi)continue;
+    if(d.t==='heart')heart(c,d.x,d.y,30*k,S.scol==='#ffffff'?'#e02035':S.scol,d.r*0.5-0.15);
+    else{c.save();c.translate(d.x,d.y);c.rotate(d.r);c.globalAlpha=0.8;c.fillStyle='#e6e6e6';c.font=`${48*k}px "Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",sans-serif`;c.textBaseline='middle';c.fillText('\u266B',-15*k,0);c.restore()}}
+  if(STK){const[x,y,r]=g.at(g.LT*S.stkPos/100);const h=430*k*S.stkSize,w=h*STK.width/STK.height;
+    if(x>lo-w&&x<hi+w){c.save();c.shadowColor='transparent';c.translate(x,y);c.rotate(r*0.6);const up=y-h-g.bf*0.22>12;c.drawImage(STK,-w/2,up?-h-g.bf*0.22:g.bf*0.3,w,h);c.restore()}}
+  if(S.heart){const[x,y,r]=g.end;if(x>lo&&x<hi)heart(c,x,y,40*k,S.scol==='#ffffff'?'#e02035':S.scol,r)}
+  c.restore();
+}
+function drawPhoto(c,sl,i){
+  const H=S.H;
+  if(sl.img){const im=sl.img,sc=Math.max(W/im.width,H/im.height)*sl.zoom,dw=im.width*sc,dh=im.height*sc;
+    c.drawImage(im,(W-dw)*sl.x/100,(H-dh)*sl.y/100,dw,dh);return}
+  const hue=(330+i*37)%360,gr=c.createLinearGradient(0,0,W,H);
+  gr.addColorStop(0,`hsl(${hue} 35% 22%)`);gr.addColorStop(1,`hsl(${(hue+40)%360} 40% 12%)`);
+  c.fillStyle=gr;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(255,255,255,.14)';c.font='700 360px Outfit';c.textAlign='center';c.textBaseline='middle';c.fillText(i+1,W/2,H*0.5);
+  c.fillStyle='rgba(255,255,255,.55)';c.font='500 40px Outfit';c.fillText('Add photo',W/2,H*0.5+230);c.textAlign='left';
+}
+function render(c,i,scale,layerOnly){
+  c.save();c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,W,S.H);
+  if(!layerOnly)drawPhoto(c,slides[i],i);drawText(c,i);c.restore();
+}
+
+function buildStrip(){
+  ensure();const st=$('strip');st.innerHTML='';
+  slides.forEach((sl,i)=>{
+    const d=document.createElement('div');d.className='slide'+(i===sel?' sel':'');
+    const cv=document.createElement('canvas');cv.width=Math.round(W*PS);cv.height=Math.round(S.H*PS);
+    d.append(cv);d.insertAdjacentHTML('beforeend',`<b>${i+1}</b>`);
+    let drag=null;
+    d.addEventListener('pointerdown',e=>{if(sel!==i){sel=i;buildStrip();syncSlide();return}drag={x:e.clientX,y:e.clientY};d.setPointerCapture(e.pointerId)});
+    d.addEventListener('pointermove',e=>{if(!drag||!sl.img)return;const w=d.clientWidth,h=d.clientHeight;
+      sl.x=Math.min(100,Math.max(0,sl.x-(e.clientX-drag.x)/w*140));sl.y=Math.min(100,Math.max(0,sl.y-(e.clientY-drag.y)/h*140));
+      drag={x:e.clientX,y:e.clientY};render(cv.getContext('2d'),i,PS);syncSlide()});
+    d.addEventListener('pointerup',()=>drag=null);
+    st.append(d);render(cv.getContext('2d'),i,PS);
+  });
+}
+let raf=0;
+function redraw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(async()=>{
+  await Promise.all([document.fonts.load(`80px "${S.sfont}"`),document.fonts.load(`500 40px "${S.bfont}"`),document.fonts.load('700 40px Outfit')]).catch(()=>{});
+  geo();buildStrip();save()})}
+function syncSlide(){const sl=slides[sel];$('selTitle').textContent=`Slide ${sel+1}${sl.img?'':' (empty)'}`;$('zoom').value=sl.zoom;$('px').value=sl.x;$('py').value=sl.y}
+
+function loadImg(file){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=URL.createObjectURL(file)})}
+async function addFiles(list){
+  const fs=[...list].filter(f=>f.type.startsWith('image/'));
+  for(const f of fs){const im=await loadImg(f);if(!im)continue;
+    let slot=slides.findIndex(s=>!s.img);if(slot<0){if(slides.length>=20){msg('Instagram allows up to 20 slides.');break}slides.push(blank());slot=slides.length-1}
+    slides[slot].img=im}
+  redraw();syncSlide();
+}
+$('files').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('replace').onchange=async e=>{const f=e.target.files[0];if(f){const im=await loadImg(f);if(im){Object.assign(slides[sel],blank(),{img:im});redraw();syncSlide()}}e.target.value=''};
+$('reset').onclick=()=>{$('confirm').hidden=false;$('resetYes').focus()};
+$('resetNo').onclick=()=>{$('confirm').hidden=true};
+$('resetYes').onclick=()=>{slides.forEach(sl=>{if(sl.img)try{URL.revokeObjectURL(sl.img.src)}catch(e){}});slides=[];sel=0;ensure();$('confirm').hidden=true;redraw();syncSlide();msg('Cleared. Add your new photos.');try{$('files').click()}catch(e){}};
+function setStk(src,save){const im=new Image();im.onload=()=>{STK=im;redraw();
+    if(save){try{const cv=document.createElement('canvas');const sc=Math.min(1,700/im.height);cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);localStorage.setItem('ctm-stk',cv.toDataURL('image/png'))}catch(e){}}};im.src=src}
+try{const d=localStorage.getItem('ctm-stk');if(d)setStk(d,false)}catch(e){}
+$('stk').onchange=e=>{const f=e.target.files[0];if(f)setStk(URL.createObjectURL(f),true);e.target.value=''};
+$('stkRemove').onclick=()=>{STK=null;try{localStorage.removeItem('ctm-stk')}catch(e){};redraw()};
+$('stkPos').oninput=e=>{S.stkPos=+e.target.value;redraw()};
+$('stkSize').oninput=e=>{S.stkSize=+e.target.value;redraw()};
+$('icons').onchange=e=>{S.icons=e.target.checked;redraw()};
+$('addEmpty').onclick=()=>{if(slides.length<20){slides.push(blank());sel=slides.length-1;redraw();syncSlide()}};
+$('remove').onclick=()=>{slides.splice(sel,1);sel=Math.max(0,sel-1);redraw();syncSlide()};
+const mv=d=>{const j=sel+d;if(j<0||j>=slides.length)return;[slides[sel],slides[j]]=[slides[j],slides[sel]];sel=j;redraw();syncSlide()};
+$('left').onclick=()=>mv(-1);$('right').onclick=()=>mv(1);
+['zoom','px','py'].forEach(id=>$(id).oninput=e=>{const sl=slides[sel];sl[{zoom:'zoom',px:'x',py:'y'}[id]]=+e.target.value;redraw()});
+keys.forEach(k=>$(k).oninput=e=>{const v=e.target.value;S[k]=['size','height','wave','tilt'].includes(k)?+v:v;redraw()});
+$('span').onchange=e=>{S.span=+e.target.value;redraw();syncSlide()};
+$('ratio').onchange=e=>{S.H=+e.target.value;redraw()};
+$('heart').onchange=e=>{S.heart=e.target.checked;redraw()};
+$('shadow').onchange=e=>{S.shadow=e.target.checked;redraw()};
+$('seams').onchange=e=>$('strip').style.setProperty('--gap',e.target.checked?'6px':'0px');
+const dz=$('drop');
+addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)dz.classList.remove('on')});
+addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');addFiles(e.dataTransfer.files)});
+
+function msg(t){$('msg').textContent=t}
+const full=(i,layer)=>new Promise(r=>{const c=document.createElement('canvas');c.width=W;c.height=S.H;render(c.getContext('2d'),i,1,layer);
+  c.toBlob(r,layer?'image/png':'image/jpeg',0.93)});
+const pad=n=>String(n).padStart(2,'0');
+async function saveFile(filename,blob){
+  if(downloads){await downloads.save({filename,data:blob});return}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+$('one').onclick=async()=>{
+  try{await saveFile(`slide-${pad(sel+1)}.jpg`,await full(sel));msg('Saved.')}catch(e){msg(e.code==='declined'?'Not saved.':'Could not save: '+(e.message||e.code))}};
+$('zip').onclick=async()=>{
+  if(!window.JSZip)return msg('Zip tool did not load. Use "Download this slide" instead.');
+  msg('Preparing…');const z=new JSZip();
+  for(let i=0;i<slides.length;i++){z.file(`slide-${pad(i+1)}.jpg`,await full(i));if(i<S.span)z.file(`text-layers/text-layer-${pad(i+1)}.png`,await full(i,true))}
+  const blob=await z.generateAsync({type:'blob'});
+  try{await saveFile('carousel-slides.zip',blob);msg('Saved. Post the slides in number order.')}catch(e){msg(e.code==='declined'?'Not saved.':'Could not save: '+(e.message||e.code))}};
+
+syncInputs();ensure();syncSlide();redraw();
+document.fonts.ready.then(redraw);
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</body>
+</html>
