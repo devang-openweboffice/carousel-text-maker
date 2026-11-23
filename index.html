@@ -94,7 +94,7 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
       <option value="1440">Tall 3:4 (1080×1440)</option>
       <option value="1080">Square 1:1 (1080×1080)</option>
     </select>
-    <p class="small mute" style="margin-top:12px">Have a video slide? Leave an empty slide in its place. The zip also has the text as transparent PNG layers, so you can put that slide's text over your video in Edits.</p>
+    <p class="small mute" style="margin-top:12px">Have a video slide? Leave an empty slide in its place. Then tap "Text layer of this slide" to save just the text as a see-through PNG, and put it over your video in Edits.</p>
   </div>
 
   <div class="card">
@@ -142,17 +142,19 @@ ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 
 <section class="band" style="padding-top:0">
   <div class="bar">
-    <button class="primary" id="zip">Download all slides (.zip)</button>
+    <button class="primary" id="saveAll">Save all slides</button>
     <button id="one">Download this slide</button>
+    <button id="layer">Text layer of this slide</button>
     <span id="msg" role="status"></span>
   </div>
+  <div class="confirm" id="ready" hidden><span id="readyTxt">Your slides are ready.</span><button class="primary" id="shareNow">Save to Photos</button><button id="oneByOne">Download one by one</button><button id="readyNo">Cancel</button></div>
 </section>
 
 <section class="band steps" style="padding-top:0">
   <div class="card">
     <h2>Post it on Instagram</h2>
     <ol>
-      <li>Unzip and move the <b>slide-01, slide-02…</b> images to your phone (AirDrop works).</li>
+      <li>Tap <b>Save all slides</b>. On a phone, choose <b>Save images</b> so <b>slide-01, slide-02…</b> go to Photos in order. On a computer they download one by one; move them to your phone (AirDrop works).</li>
       <li>In Instagram, tap <b>＋</b> → <b>Post</b>, then the multi-select icon.</li>
       <li>Tap the slides <b>in number order</b> (up to 20), so the text joins up from one to the next.</li>
       <li>Keep the crop at 4:5 (or whatever size you picked here), then tap <b>Next</b>.</li>
@@ -313,18 +315,28 @@ async function saveFile(filename,blob){
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
 $('one').onclick=async()=>{
   try{await saveFile(`slide-${pad(sel+1)}.jpg`,await full(sel));msg('Saved.')}catch(e){msg(e.code==='declined'?'Not saved.':'Could not save: '+(e.message||e.code))}};
-$('zip').onclick=async()=>{
-  if(!window.JSZip)return msg('Zip tool did not load. Use "Download this slide" instead.');
-  msg('Preparing…');const z=new JSZip();
-  for(let i=0;i<slides.length;i++){z.file(`slide-${pad(i+1)}.jpg`,await full(i));if(i<S.span)z.file(`text-layers/text-layer-${pad(i+1)}.png`,await full(i,true))}
-  const blob=await z.generateAsync({type:'blob'});
-  try{await saveFile('carousel-slides.zip',blob);msg('Saved. Post the slides in number order.')}catch(e){msg(e.code==='declined'?'Not saved.':'Could not save: '+(e.message||e.code))}};
+let READY=[];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function seqDownload(files){$('ready').hidden=true;
+  for(let i=0;i<files.length;i++){msg(`Saving ${i+1} of ${files.length}…`);
+    try{await saveFile(files[i].name,files[i])}catch(e){if(e.code==='declined'){msg('Stopped.');return}}
+    await sleep(downloads?150:600)}
+  msg(`All ${files.length} slides saved. Post them in number order.`)}
+$('saveAll').onclick=async()=>{msg('Preparing your slides…');READY=[];
+  for(let i=0;i<slides.length;i++){msg(`Preparing slide ${i+1} of ${slides.length}…`);READY.push(new File([await full(i)],`slide-${pad(i+1)}.jpg`,{type:'image/jpeg'}))}
+  let canShare=false;try{canShare=!downloads&&!!navigator.canShare&&navigator.canShare({files:READY})}catch(e){}
+  if(canShare){msg('');$('readyTxt').textContent=`Your ${READY.length} slides are ready (slide-01 to slide-${pad(READY.length)}).`;$('ready').hidden=false;$('shareNow').focus()}
+  else seqDownload(READY)};
+$('shareNow').onclick=async()=>{try{await navigator.share({files:READY});$('ready').hidden=true;msg('Done. Post the slides in number order.')}catch(e){if(e.name!=='AbortError')msg('Sharing did not work here. Try "Download one by one".')}};
+$('oneByOne').onclick=()=>seqDownload(READY);
+$('readyNo').onclick=()=>{$('ready').hidden=true;msg('')};
+$('layer').onclick=async()=>{if(sel>=S.span)return msg(`The text only runs across slides 1–${S.span}.`);
+  try{await saveFile(`text-layer-${pad(sel+1)}.png`,await full(sel,true));msg('Text layer saved.')}catch(e){msg(e.code==='declined'?'Not saved.':'Could not save: '+(e.message||e.code))}};
 
 syncInputs();ensure();syncSlide();redraw();
 document.fonts.ready.then(redraw);
 if(window.claude&&claude.use)claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
 }
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </body>
 </html>

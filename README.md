@@ -11,11 +11,12 @@ A free, browser-only tool for Instagram carousel posts. Add your photos, and one
 - Optional 🎤 mic, ♫ note and small ❤️ along the line
 - Add your own cut-out PNG sticker that stands on the line
 - Drag, zoom and reorder photos; Reset to start again
-- Download one slide or all slides as a zip (with transparent text layers for video slides)
+- Save all slides as numbered images (slide-01, slide-02…). On phones they go straight to Photos via the share sheet
+- Save one slide, or just its text as a see-through PNG for video slides
 
 Everything runs in your browser. Photos are never uploaded anywhere.
 
 ## Posting
-1. Download the zip and move the `slide-01, slide-02…` images to your phone.
+1. Tap **Save all slides**. On a phone, choose **Save images** so `slide-01, slide-02…` land in Photos in order.
 2. In Instagram, tap **+** → **Post** → multi-select.
 3. Pick the slides in number order, then **Next** → add music → **Share**.
