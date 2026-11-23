@@ -26,7 +26,6 @@ p{margin:0 0 10px}.mute{color:var(--mute)}.small{font-size:14px}
 .strip{display:flex;gap:var(--gap,6px);overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .nav{position:absolute;top:calc(50% - 30px);width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;z-index:2;cursor:pointer}
 .nav.prev{left:6px}.nav.next{right:6px}.nav:hover{background:rgba(0,0,0,.75)}
-@media(max-width:600px){.slide{height:auto;width:80vw}.slide canvas{width:100%;height:auto}}
 .slide{flex:none;position:relative;height:clamp(240px,46vh,440px);border-radius:6px;overflow:hidden;cursor:grab;outline:3px solid transparent;outline-offset:2px;scroll-snap-align:start;background:#000;touch-action:pan-x pan-y}
 .slide.panmode{touch-action:none;cursor:move}
 #panBtn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
@@ -58,6 +57,8 @@ button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{
 #msg{min-height:22px;font-size:14px;color:var(--redink)}
 ol{margin:0;padding-left:22px}ol li{margin:4px 0}
 .steps{max-width:1240px}
+/* phones: frame width drives size, photo fills it exactly */
+@media(max-width:600px){.slide{height:auto;width:80vw;background:transparent}.slide canvas{width:100%;height:auto}}
 </style>
 </head>
 <body>
