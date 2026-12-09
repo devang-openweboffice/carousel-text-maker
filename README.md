@@ -20,3 +20,8 @@ Everything runs in your browser. Photos are never uploaded anywhere.
 1. Tap **Save all slides**. On a phone, choose **Save images** so `slide-01, slide-02…` land in Photos in order.
 2. In Instagram, tap **+** → **Post** → multi-select.
 3. Pick the slides in number order, then **Next** → add music → **Share**.
+
+## Year Album Recap
+A second tool in this repo: turn your year into a 1080×1920 video. Months play in pairs in a two-column grid, each pair opening in the centre with a frame-in-frame zoom (every photo shrinks into a frame inside the next), then settling back into its spot. Add 7–10 photos or videos per month, text in your own fonts, notes, music, and cute 3D charms, then save the video.
+
+**Use it:** https://devang-openweboffice.github.io/carousel-text-maker/year-album/

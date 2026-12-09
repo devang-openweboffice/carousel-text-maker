@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Year Album Recap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script>
+/* All selectable fonts, grouped. Loaded from Google Fonts in a few batches. */
+const FONT_GROUPS = {
+  'Handwritten & script': ['Pacifico','Caveat','Dancing Script','Shadows Into Light','Gloria Hallelujah','Great Vibes','Satisfy','Sacramento','Kaushan Script','Indie Flower','Patrick Hand','Homemade Apple','Allura','Parisienne','Cookie','Yellowtail','Courgette','Kalam','Reenie Beanie','Nothing You Could Do','Rock Salt','Covered By Your Grace','Mrs Saint Delafield','Alex Brush','Marck Script','Pinyon Script','Damion','Mr Dafoe','La Belle Aurore','Waiting for the Sunrise','Just Another Hand','Architects Daughter','Coming Soon','Nanum Pen Script'],
+  'Cute & rounded': ['Fredoka','Quicksand','Baloo 2','Comfortaa','Nunito','Chewy','Sniglet','Bubblegum Sans','Gochi Hand','Mali','Itim','Grandstander','Varela Round','Delius','Short Stack','Schoolbell','Sour Gummy','Single Day','Patrick Hand SC','Happy Monkey','Cherry Bomb One','Darumadrop One','Yusei Magic','Mochiy Pop One','Hachi Maru Pop'],
+  'Bold & fun display': ['Bebas Neue','Lobster','Permanent Marker','Righteous','Bungee','Abril Fatface','Luckiest Guy','Shrikhand','Rubik Bubbles','Monoton','Amatic SC','Special Elite','Press Start 2P','Bowlby One','Titan One','Fugaz One','Bangers','Creepster','Lilita One','Paytone One','Rampart One','Rubik Doodle Shadow','Bagel Fat One','Climate Crisis','Silkscreen','VT323'],
+  'Elegant serif': ['Playfair Display','Cormorant Garamond','DM Serif Display','Lora','Cinzel','Libre Baskerville','Yeseva One','Italiana','Bodoni Moda','Prata','Gilda Display','Marcellus','Fraunces','Instrument Serif','Young Serif','EB Garamond','Cormorant Upright','Rozha One','Limelight'],
+  'Typewriter & mono': ['Space Mono','DM Mono','IBM Plex Mono','Courier Prime','Cutive Mono','Major Mono Display','Syne Mono','Xanh Mono'],
+  'Clean modern': ['Inter','Poppins','Montserrat','Raleway','Josefin Sans','Space Grotesk','Outfit','DM Sans','Manrope','Syne','Lexend','Archivo Black','Unbounded','Work Sans','Sora','Bricolage Grotesque','Anek Bangla']
+};
+(() => {
+  const all = Object.values(FONT_GROUPS).flat().filter(f => f !== 'Inter');
+  for (let i = 0; i < all.length; i += 30) {
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?' + all.slice(i, i + 30).map(f => 'family=' + f.replace(/ /g, '+')).join('&') + '&display=swap';
+    document.head.appendChild(l);
+  }
+})();
+</script>
+<style>
+:root{
+  --bg:#fff7f9; --panel:#ffffff; --ink:#2a2230; --muted:#8a8193; --line:#f0e3ea;
+  --accent:#ff5c8a; --accent2:#7c6cff; --chip:#fdeef3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141118; --panel:#1e1a24; --ink:#f4eef7; --muted:#a69cb0; --line:#2f2836; --chip:#2a2230;
+  }
+}
+:root[data-theme="dark"]{ --bg:#141118; --panel:#1e1a24; --ink:#f4eef7; --muted:#a69cb0; --line:#2f2836; --chip:#2a2230; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif}
+header.top{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid var(--line)}
+header.top h1{font:400 26px Pacifico,cursive;margin:0;color:var(--accent)}
+header.top .sub{color:var(--muted);font-size:13px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:24px;padding:24px;max-width:1300px;margin:0 auto}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;padding:16px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+input[type=text],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:54px}
+input[type=color]{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:3px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.months{display:flex;flex-direction:column;gap:10px}
+details.month{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+details.month summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px}
+details.month summary::-webkit-details-marker{display:none}
+.mcover{width:46px;height:46px;border-radius:11px;background:#eee center/cover;display:grid;place-items:center;font-size:22px;flex:none;position:relative}
+.mname{font-weight:700}
+.mcount{color:var(--muted);font-size:12px}
+.chev{margin-left:auto;color:var(--muted);transition:transform .2s}
+details[open] .chev{transform:rotate(90deg)}
+.mbody{padding:4px 14px 16px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--accent);background:var(--chip)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.thumb{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#ddd}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;line-height:20px;padding:0;cursor:pointer}
+.thumb .vid{position:absolute;bottom:3px;left:4px;color:#fff;font-size:11px;text-shadow:0 1px 2px #000}
+.thumb .mv{position:absolute;bottom:3px;right:3px;display:flex;gap:2px}
+.thumb .mv button{position:static;width:18px;height:18px;font-size:10px;line-height:18px}
+.preview{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;align-items:center;gap:14px}
+@media (max-width:900px){.preview{position:static;order:-1}}
+.phone{background:#111;border-radius:54px;padding:12px;box-shadow:0 20px 60px rgba(120,40,80,.25)}
+canvas#stage{display:block;width:min(380px,82vw);aspect-ratio:9/16;height:auto;border-radius:44px;background:#fff}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button.b{font:600 14px Inter,sans-serif;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;background:var(--chip);color:var(--ink)}
+button.b.primary{background:var(--accent);color:#fff}
+button.b.alt{background:var(--accent2);color:#fff}
+button.b:disabled{opacity:.5;cursor:default}
+.status{font-size:13px;color:var(--muted);min-height:18px;text-align:center}
+h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:4px 0 10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>year album</h1>
+  <span class="sub">your year in pairs of months · photos never leave your device</span>
+</header>
+
+<div class="wrap">
+  <main>
+    <h2 class="sec">Album settings</h2>
+    <div class="card settings">
+      <label class="f">Album title<input type="text" id="gTitle" value="My 2026"></label>
+      <label class="f">Zoom length <span id="zoomVal">55% of each photo</span><input type="range" id="gZoom" min="0.15" max="0.95" step="0.05" value="0.55"></label>
+      <label class="f">Zoom caption left<input type="text" id="gZL" value="my 2026"></label>
+      <label class="f">Zoom caption right<input type="text" id="gZR" value="in pictures"></label>
+      <label class="f">Top-left note<input type="text" id="gNoteL" value="how things have changed"></label>
+      <label class="f">Top-right note<input type="text" id="gNoteR" value="but not really"></label>
+      <label class="f">Title font<select id="gTitleFont" class="fontsel"></select></label>
+      <label class="f">Cute 3D charms
+        <select id="gCharms"><option value="1">On ✨</option><option value="0">Off</option></select>
+      </label>
+      <label class="f">Board theme
+        <select id="gTheme"><option value="light">Light</option><option value="dark">Dark</option><option value="pink">Blush pink</option><option value="bone">Bone</option><option value="stone">Stone</option><option value="charcoal">Charcoal</option><option value="black">Black</option></select>
+      </label>
+      <label class="f">Seconds per photo <span id="perVal">0.9s</span><input type="range" id="gPer" min="0.1" max="3" step="0.05" value="0.9"></label>
+      <label class="f">Hold at end <span id="holdVal">1.5s</span><input type="range" id="gHold" min="0.5" max="4" step="0.1" value="1.5"></label>
+      <label class="f">Music (optional)<input type="file" id="gMusic" accept="audio/*"></label>
+    </div>
+
+    <h2 class="sec">Months · add 7–10 photos or videos each</h2>
+    <div class="months" id="months"></div>
+  </main>
+
+  <aside class="preview">
+    <div class="phone"><canvas id="stage" width="1080" height="1920"></canvas></div>
+    <div class="btns">
+      <button class="b primary" id="btnPlay">▶ Play</button>
+      <button class="b alt" id="btnRec">⬇ Make video</button>
+      <button class="b" id="btnDemo">Reset sample photos</button>
+    </div>
+    <div class="status" id="status">Add photos to each month, then press Play.</div>
+  </aside>
+</div>
+
+<script>
+/* ---------------- constants & state ---------------- */
+const W = 1080, H = 1920;
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const PASTEL = ['#dbeafe','#fde2e4','#e2f0cb','#fff1c1','#fbe0f0','#ffe5b4','#d6f5e3','#fff3b0','#f8dcc4','#ffd8b8','#eadcf8','#d7f0dc'];
+const FONTS = Object.values(FONT_GROUPS).flat();
+const SYS = '-apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Helvetica Neue", sans-serif';
+const EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const MAX_ITEMS = 10;
+
+const state = {
+  title: 'My 2026', charms: true, layout: 'reference', zoomShare: 0.55, zoomLeft: 'my 2026', zoomRight: 'in pictures', titleFont: '', noteLeft: 'how things have changed', noteRight: 'but not really', theme: 'light',
+  per: 0.9, hold: 1.5, music: null,
+  months: MONTHS.map((name, i) => ({
+    name, speed: 1, text: '', font: 'Pacifico', size: 64, color: '', bg: PASTEL[i], items: []
+  }))
+};
+
+const THEMES = {
+  light: { bg:'#ffffff', ink:'#000000', sub:'#8e8e93', blue:'#0a84ff', empty:'#f2f2f7' },
+  dark:  { bg:'#000000', ink:'#ffffff', sub:'#8e8e93', blue:'#0a84ff', empty:'#1c1c1e' },
+  pink:  { bg:'#fff0f5', ink:'#3a1f2c', sub:'#b07a92', blue:'#ff4f8b', empty:'#ffe1ec' },
+  bone:  { bg:'#efe9df', ink:'#1d1b18', sub:'#8a8276', blue:'#1d1b18', empty:'#e2dacd' },
+  stone: { bg:'#d6d0c6', ink:'#1c1a17', sub:'#6f685e', blue:'#1c1a17', empty:'#c7c0b4' },
+  black: { bg:'#000000', ink:'#ffffff', sub:'#8e8e93', blue:'#0a84ff', empty:'#1c1c1e' },
+  charcoal: { bg:'#232323', ink:'#f1ede6', sub:'#8d8a85', blue:'#f1ede6', empty:'#303030' },
+};
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOut = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- canvas drawing ---------------- */
+const cv = $('#stage'), ctx = cv.getContext('2d');
+
+function mediaReady(m){
+  if (!m) return false;
+  if (m.type === 'image') return m.el.complete && m.el.naturalWidth > 0;
+  return m.el.readyState >= 2;
+}
+function drawCover(m, x, y, w, h){
+  if (!mediaReady(m)) return false;
+  const el = m.el;
+  const sw = m.type === 'image' ? el.naturalWidth : el.videoWidth;
+  const sh = m.type === 'image' ? el.naturalHeight : el.videoHeight;
+  const s = Math.max(w / sw, h / sh);
+  const cw = w / s, ch = h / s;
+  ctx.drawImage(el, (sw - cw) / 2, (sh - ch) / 2, cw, ch, x, y, w, h);
+  return true;
+}
+function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function wrapLines(text, maxW, maxLines){
+  const out = [];
+  for (const para of String(text).split('\n')){
+    const words = para.split(/\s+/).filter(Boolean); let line = '';
+    for (const w of words){
+      const t = line ? line + ' ' + w : w;
+      if (ctx.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t;
+    }
+    out.push(line);
+  }
+  return out.slice(0, maxLines);
+}
+
+/* ---------------- board ---------------- */
+const MONO = '"Space Mono", ui-monospace, Menlo, monospace';
+const lc = s => String(s).toLowerCase();
+const LAYOUTS = {};
+
+/* ---------- reference-style layout: notes, year, 2-column grid of month pairs ----------
+   Stop-motion: inside each pair, photo k is shown at a pose stepped from full width in the
+   centre (k = 0) down to its grid slot (k = last). Photos flip quickly; the last one stays. */
+const CARD = 0.39, ASPECT = 0.75;
+const PAIRS = [
+  ['january - february', 'jan - feb', 0.270, 0.302],
+  ['march - april', 'mar - apr', 0.729, 0.302],
+  ['may - june', 'may - june', 0.270, 0.552],
+  ['july - august', 'july - aug', 0.729, 0.552],
+  ['september - october', 'sept - oct', 0.270, 0.802],
+  ['november - december', 'nov - dec', 0.729, 0.802]
+].map(([cap, lab, x, y], g) => ({ cap, lab, x, y, a: 2*g, b: 2*g + 1 }));
+const pairItems = g => [...state.months[PAIRS[g].a].items, ...state.months[PAIRS[g].b].items];
+/* seconds per photo for a pair: average of its two months (each month's Speed applies) */
+function pairPer(g){
+  const A = state.months[PAIRS[g].a], B = state.months[PAIRS[g].b], n = A.items.length + B.items.length;
+  return n ? (A.items.length * perOf(A) + B.items.length * perOf(B)) / n : state.per;
+}
+const PAIR_OPEN = 0.5, PAIR_HOLD = 0.4, PAIR_CLOSE = 0.6;
+const pairDuration = g => PAIR_OPEN + pairItems(g).length * pairPer(g) + PAIR_HOLD + PAIR_CLOSE;
+const pairBig = () => { const w = W - 80, h = w * ASPECT; return { x: 40, y: H/2 - h/2 + 40, w, h, r: 0, rot: 0, s: 1 }; };
+function stackSchedule(g){
+  const out = []; let t = 0;
+  for (const mi of [PAIRS[g].a, PAIRS[g].b]){
+    const m = state.months[mi], per = perOf(m);
+    m.items.forEach(it => { out.push({ it, start: t, per }); t += per; });
+  }
+  return { list: out, total: t };
+}
+function pairPose(g, k, n){
+  const P = PAIRS[g], t = n > 1 ? k / (n - 1) : 1, s = 1 - (1 - CARD) * t;
+  const w = W * s, h = w * ASPECT, cx = (0.5 + (P.x - 0.5) * t) * W, cy = (0.5 + (P.y - 0.5) * t) * H;
+  return { x: cx - w/2, y: cy - h/2, w, h, s };
+}
+LAYOUTS.reference = {
+  label: 'Notes & pairs', mode: 'stack', font: null, panel: { r: 0, header: 'mono', items: 'plain' },
+  rect(g){ return pairPose(g, 1, 1); },
+  drawAll(o = {}){
+    const T = THEMES[state.theme], RMONO = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
+    ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = T.ink; ctx.textBaseline = 'alphabetic'; ctx.font = `400 24px ${RMONO}`;
+    ctx.textAlign = 'left'; ctx.fillText(state.noteLeft, 0.075 * W, 0.139 * H);
+    ctx.textAlign = 'right'; ctx.fillText(state.noteRight, 0.871 * W, 0.152 * H);
+    ctx.textAlign = 'center'; ctx.font = state.titleFont ? `40px "${state.titleFont}"` : `400 24px ${RMONO}`;
+    ctx.fillText(state.title, 0.418 * W, 0.172 * H);
+    ctx.font = `400 21px ${RMONO}`; ctx.textAlign = 'left'; ctx.fillStyle = T.ink;
+    PAIRS.forEach((P, g) => { const R = this.rect(g); ctx.fillText(P.cap, R.x, R.y - 0.008 * H); });
+    PAIRS.forEach((P, g) => {
+      const items = pairItems(g), idx = o.shown ? o.shown[g] : items.length - 1;
+      if (idx >= 0 && items[idx]) this.zoomBox(g, pairPose(g, 1, 1), 1e9, 0);
+    });
+    drawCharms(o.time || 0);
+  },
+  zoomBox(g, r, t, capAlpha){
+    const items = pairItems(g);
+    ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+    ctx.fillStyle = '#e8e8e8'; ctx.fillRect(r.x, r.y, r.w, r.h);
+    drawZoomItems(items, 500 + g, t, pairPer(g), r, capAlpha);
+    ctx.restore();
+  },
+  photo(g, it, r, withLabel){
+    ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+    ctx.fillStyle = '#e8e8e8'; ctx.fillRect(r.x, r.y, r.w, r.h);
+    drawCover(it, r.x, r.y, r.w, r.h);
+    ctx.restore();
+    if (withLabel){
+      const px = Math.max(8, 118 * r.s);
+      ctx.save(); ctx.font = `300 ${px}px "Anek Bangla", Inter, system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+      ctx.fillText(PAIRS[g].lab, r.x + r.w/2, r.y + r.h/2 + px * 0.08);
+      ctx.restore();
+    }
+  }
+};
+function renderStack(t, seg, u){
+  const L = layout(), T = THEMES[state.theme];
+  const shown = PAIRS.map(() => -1);
+  for (const s of timeline.segs) if (s.type === 'stack' && t >= s.start + s.d) shown[s.m] = pairItems(s.m).length - 1;
+  if (seg.type !== 'stack'){ setActive(null, []); L.drawAll({ shown, time: t }); return; }
+  const g = seg.m, n = pairItems(g).length, per = pairPer(g), Z = n * per;
+  setActive('g' + g, pairItems(g));
+  L.drawAll({ shown, time: t });
+  const slot = { ...pairPose(g, 1, 1), r: 0, rot: 0 }, big = pairBig();
+  let r, zt, cap;
+  if (u < PAIR_OPEN){ const e = easeInOut(u / PAIR_OPEN); r = lerpRect(slot, big, e); zt = 0; cap = e; }
+  else if (u < PAIR_OPEN + Z + PAIR_HOLD){ r = big; zt = u - PAIR_OPEN; cap = 1; }
+  else { const e = easeInOut(clamp((u - PAIR_OPEN - Z - PAIR_HOLD) / PAIR_CLOSE)); r = lerpRect(big, slot, e); zt = 1e9; cap = 1 - e; }
+  // soften the grid behind the open pair so the photos and text stand out
+  ctx.save(); ctx.globalAlpha = cap * 0.85; ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.22)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
+  ctx.fillStyle = '#e8e8e8'; ctx.fillRect(r.x, r.y, r.w, r.h); ctx.restore();
+  L.zoomBox(g, r, zt, cap);
+  // the month that is playing: its name above the frame, its text (in its font) below
+  const A = state.months[PAIRS[g].a], B = state.months[PAIRS[g].b];
+  const cur = Math.min(n - 1, Math.floor(Math.max(0, zt) / per)), m = (cur < A.items.length || !B.items.length) ? A : B;
+  if (cap > 0){
+    ctx.save(); ctx.globalAlpha = cap; ctx.fillStyle = T.ink; ctx.textBaseline = 'alphabetic';
+    ctx.font = `400 26px "IBM Plex Mono", ${MONO}`; ctx.textAlign = 'left'; ctx.fillText(lc(m.name), r.x, r.y - 18);
+    if (m.text){
+      ctx.font = `${m.size}px "${m.font}"`; ctx.fillStyle = m.color || T.ink; ctx.textAlign = 'center';
+      wrapLines(m.text, W - 140, 2).forEach((l, k) => ctx.fillText(l, W/2, r.y + r.h + 20 + m.size * 1.15 * (k + 1)));
+    }
+    ctx.restore();
+  }
+}
+
+/* ---------- cute glossy 3D charms ---------- */
+function mix(hex, to, amt){
+  const n = parseInt(hex.slice(1), 16), t = to === 'w' ? 255 : 0;
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v + (t - v) * amt));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+/* fill the current path as a glossy, puffy 3D shape of radius s */
+function glossFill(color, s, puff = 0){
+  const g = ctx.createRadialGradient(-s*.35, -s*.4, s*.05, 0, 0, s*1.25);
+  g.addColorStop(0, mix(color, 'w', .65)); g.addColorStop(.45, color); g.addColorStop(1, mix(color, 'k', .35));
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = s * .45; ctx.shadowOffsetY = s * .22;
+  ctx.fillStyle = g; ctx.fill();
+  if (puff){ ctx.lineJoin = 'round'; ctx.lineWidth = puff; ctx.strokeStyle = g; ctx.stroke(); }
+  ctx.restore();
+  ctx.save(); ctx.clip();
+  ctx.lineWidth = s * .06; ctx.strokeStyle = mix(color, 'k', .25); ctx.globalAlpha = .35; ctx.stroke();
+  ctx.globalAlpha = 1;
+  const h = ctx.createRadialGradient(-s*.35, -s*.45, 0, -s*.35, -s*.45, s*.55);
+  h.addColorStop(0, 'rgba(255,255,255,.95)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = h; ctx.beginPath(); ctx.ellipse(-s*.32, -s*.42, s*.42, s*.26, -0.5, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(s*.38, s*.3, s*.07, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function ring(s){
+  ctx.save(); ctx.lineWidth = s * .09;
+  const g = ctx.createLinearGradient(-s*.2, -s*1.35, s*.2, -s*.95);
+  g.addColorStop(0, '#fff6c8'); g.addColorStop(.5, '#e0b54a'); g.addColorStop(1, '#9c7420');
+  ctx.strokeStyle = g; ctx.beginPath(); ctx.ellipse(0, -s*1.12, s*.16, s*.2, 0, 0, 7); ctx.stroke(); ctx.restore();
+}
+const CHARMS = {
+  heart(s, c){ ctx.beginPath(); ctx.moveTo(0, s*.95);
+    ctx.bezierCurveTo(-s*1.25, s*.1, -s*.95, -s*1.05, 0, -s*.45);
+    ctx.bezierCurveTo(s*.95, -s*1.05, s*1.25, s*.1, 0, s*.95); ctx.closePath(); glossFill(c, s); },
+  star(s, c){ ctx.beginPath();
+    for (let k = 0; k < 10; k++){ const r = k % 2 ? s*.45 : s*.92, a = -Math.PI/2 + k*Math.PI/5; ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r); }
+    ctx.closePath(); glossFill(c, s, s*.28); },
+  sparkle(s, c){ ctx.beginPath(); ctx.moveTo(0, -s);
+    ctx.quadraticCurveTo(s*.12, -s*.12, s, 0); ctx.quadraticCurveTo(s*.12, s*.12, 0, s);
+    ctx.quadraticCurveTo(-s*.12, s*.12, -s, 0); ctx.quadraticCurveTo(-s*.12, -s*.12, 0, -s); glossFill(c, s); },
+  flower(s, c){ ctx.beginPath();
+    for (let k = 0; k < 5; k++){ const a = -Math.PI/2 + k*2*Math.PI/5; ctx.moveTo(Math.cos(a)*s*.52 + s*.42, Math.sin(a)*s*.52); ctx.arc(Math.cos(a)*s*.52, Math.sin(a)*s*.52, s*.42, 0, 7); }
+    glossFill(c, s); ctx.beginPath(); ctx.arc(0, 0, s*.32, 0, 7); glossFill('#ffd84d', s*.4); },
+  cherry(s, c){
+    ctx.save(); ctx.strokeStyle = '#3f9a3a'; ctx.lineWidth = s*.1; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-s*.42, s*.2); ctx.quadraticCurveTo(-s*.2, -s*.5, s*.15, -s*.9); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(s*.45, s*.25); ctx.quadraticCurveTo(s*.3, -s*.4, s*.15, -s*.9); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.translate(s*.15, -s*.9); ctx.rotate(-.5); ctx.beginPath(); ctx.ellipse(s*.28, 0, s*.3, s*.14, 0, 0, 7); glossFill('#5cc26a', s*.35); ctx.restore();
+    ctx.save(); ctx.translate(-s*.42, s*.45); ctx.beginPath(); ctx.arc(0, 0, s*.42, 0, 7); glossFill(c, s*.45); ctx.restore();
+    ctx.save(); ctx.translate(s*.45, s*.5); ctx.beginPath(); ctx.arc(0, 0, s*.42, 0, 7); glossFill(c, s*.45); ctx.restore(); },
+  bow(s, c){
+    ctx.save(); ctx.translate(-s*.25, s*.55); ctx.rotate(.35); ctx.beginPath(); ctx.ellipse(0, 0, s*.16, s*.45, 0, 0, 7); glossFill(c, s*.4); ctx.restore();
+    ctx.save(); ctx.translate(s*.25, s*.55); ctx.rotate(-.35); ctx.beginPath(); ctx.ellipse(0, 0, s*.16, s*.45, 0, 0, 7); glossFill(c, s*.4); ctx.restore();
+    ctx.save(); ctx.translate(-s*.5, -s*.05); ctx.rotate(-.25); ctx.beginPath(); ctx.ellipse(0, 0, s*.52, s*.36, 0, 0, 7); glossFill(c, s*.55); ctx.restore();
+    ctx.save(); ctx.translate(s*.5, -s*.05); ctx.rotate(.25); ctx.beginPath(); ctx.ellipse(0, 0, s*.52, s*.36, 0, 0, 7); glossFill(c, s*.55); ctx.restore();
+    ctx.beginPath(); ctx.arc(0, 0, s*.22, 0, 7); glossFill(mix(c, 'k', .1), s*.25); },
+  smiley(s, c){ ctx.beginPath(); ctx.arc(0, 0, s*.9, 0, 7); glossFill(c, s);
+    ctx.save(); ctx.fillStyle = '#3a2a1a'; ctx.beginPath(); ctx.ellipse(-s*.3, -s*.12, s*.09, s*.15, 0, 0, 7); ctx.ellipse(s*.3, -s*.12, s*.09, s*.15, 0, 0, 7); ctx.fill();
+    ctx.lineWidth = s*.08; ctx.lineCap = 'round'; ctx.strokeStyle = '#3a2a1a'; ctx.beginPath(); ctx.arc(0, s*.1, s*.38, .35, Math.PI - .35); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,120,150,.55)'; ctx.beginPath(); ctx.arc(-s*.55, s*.22, s*.13, 0, 7); ctx.arc(s*.55, s*.22, s*.13, 0, 7); ctx.fill(); ctx.restore(); },
+  moon(s, c){ ctx.beginPath(); ctx.arc(0, 0, s*.9, Math.PI*.15, Math.PI*1.85); ctx.arc(s*.42, -s*.1, s*.68, Math.PI*1.65, Math.PI*.4, true); ctx.closePath(); glossFill(c, s); },
+  cloud(s, c){ ctx.beginPath(); ctx.arc(-s*.45, s*.15, s*.42, 0, 7); ctx.moveTo(s*.1 + s*.55, -s*.1); ctx.arc(s*.1, -s*.1, s*.55, 0, 7); ctx.moveTo(s*.55 + s*.38, s*.2); ctx.arc(s*.55, s*.2, s*.38, 0, 7);
+    ctx.rect(-s*.45, s*.1, s, s*.47); glossFill(c, s); }
+};
+const C = { pink: '#ff7eb6', lilac: '#b48cff', blue: '#7cc8ff', mint: '#6fe3b5', yellow: '#ffd84d', red: '#ff4d6d', peach: '#ffa66b', white: '#f4f1ff' };
+/* x, y in canvas px; s = size; ring = dangling jump ring */
+const CHARM_SPOTS = {
+  reference: [
+    ['heart', 44, 372, 44, C.pink, -0.25, 1], ['star', 1018, 396, 42, C.yellow, 0.2, 1], ['sparkle', 590, 312, 22, C.white, 0, 0],
+    ['sparkle', 120, 190, 16, C.lilac, 0, 0], ['bow', 540, 1062, 40, C.lilac, 0, 0], ['flower', 1000, 1214, 38, C.blue, 0.2, 0],
+    ['cherry', 92, 1700, 44, C.red, -0.1, 0], ['smiley', 540, 1808, 40, C.yellow, 0.1, 0], ['moon', 960, 1808, 36, C.lilac, 0.3, 1],
+    ['heart', 150, 1838, 26, C.mint, 0.2, 0], ['star', 900, 196, 26, C.peach, -0.2, 0], ['cloud', 300, 820, 30, C.white, 0, 0]
+  ],
+  default: [['sparkle', 990, 236, 24, C.white, 0, 0], ['heart', 62, 1872, 30, C.pink, -0.2, 0], ['star', 1016, 1872, 30, C.yellow, 0.2, 0]]
+};
+function drawCharms(time = 0){
+  if (!state.charms) return;
+  const spots = CHARM_SPOTS[state.layout] || CHARM_SPOTS.default;
+  spots.forEach(([kind, x, y, s0, col, rot, hasRing], k) => {
+    const s = s0 * 1.3;
+    ctx.save();
+    ctx.translate(x, y + Math.sin(time * 2.2 + k) * s * .08);
+    ctx.rotate(rot + Math.sin(time * 1.6 + k * 1.7) * 0.08);
+    if (hasRing) ring(s);
+    CHARMS[kind](s, col);
+    ctx.restore();
+  });
+}
+
+const layout = () => LAYOUTS.reference;
+function drawBoard(o = {}){ LAYOUTS.reference.drawAll({ time: o.time }); }
+
+/* ---------- frame-in-frame zoom (each photo shrinks into a frame inside the next) ---------- */
+const perOf = m => state.per / (m.speed || 1);
+function insetsFor(i, n){
+  const R = rng(i * 131 + n * 17 + 1), s = 0.38, out = [null];
+  for (let k = 1; k < n; k++) out.push({ x: 0.07 + R() * (0.86 - s), y: 0.07 + R() * (0.86 - s), w: s, h: s });
+  return out;
+}
+function drawNested(items, ins, j, sr, depth){
+  ctx.fillStyle = '#111'; ctx.fillRect(sr.x, sr.y, sr.w, sr.h);
+  drawCover(items[j], sr.x, sr.y, sr.w, sr.h);
+  if (depth > 0 && j > 0){
+    const I = ins[j], c = { x: sr.x + I.x*sr.w, y: sr.y + I.y*sr.h, w: I.w*sr.w, h: I.h*sr.h };
+    if (c.w > 3) drawNested(items, ins, j - 1, c, depth - 1);
+  }
+}
+/* draw the nested zoom for `items` into frame F at time t (t = 0: first photo fills F) */
+function drawZoomItems(items, seed, t, per, F, capAlpha){
+  const n = items.length; if (!n) return;
+  const ins = insetsFor(seed, n);
+  const cur = Math.min(n - 1, Math.max(0, Math.floor(t / per))), frac = cur === n - 1 ? 0 : t / per - cur;
+  const zs = state.zoomShare;
+  if (frac > 1 - zs){
+    const j = cur + 1, I = ins[j], e = easeInOut((frac - (1 - zs)) / zs);
+    const vw = Math.exp((1 - e) * Math.log(I.w)), vh = Math.exp((1 - e) * Math.log(I.h));
+    const vx = I.x * (1 - vw) / (1 - I.w), vy = I.y * (1 - vh) / (1 - I.h);
+    const sw = F.w / vw, sh = F.h / vh;
+    drawNested(items, ins, j, { x: F.x - vx*sw, y: F.y - vy*sh, w: sw, h: sh }, 3);
+  } else drawNested(items, ins, cur, F, 3);
+  if (capAlpha > 0){
+    ctx.save(); ctx.globalAlpha *= capAlpha;
+    const px = Math.max(10, 34 * F.w / 1000);
+    ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 10 * F.w / 1000;
+    ctx.font = `500 ${px}px ${SYS}`; ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left'; ctx.fillText(state.zoomLeft, F.x + px * .8, F.y + F.h/2);
+    ctx.textAlign = 'right'; ctx.fillText(state.zoomRight, F.x + F.w - px * .8, F.y + F.h/2);
+    ctx.restore();
+  }
+}
+const lerpRect = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t), r: lerp(a.r, b.r, t), rot: lerp(a.rot || 0, b.rot || 0, t) });
+
+/* ---------------- timeline ---------------- */
+let timeline = null, playing = false, t0 = 0, raf = 0, activeVideos = null, recorder = null;
+
+function buildTimeline(){
+  const segs = []; let t = 0;
+  const add = (type, d, m) => { segs.push({ type, d, m, start: t }); t += d; };
+  add('intro', 0.6);
+  PAIRS.forEach((p, g) => { if (pairItems(g).length) add('stack', pairDuration(g), g); });
+  add('end', Math.max(state.hold, 0.5));
+  return { segs, total: t };
+}
+
+function render(t){
+  if (!timeline){ drawBoard({ time: performance.now() / 1000 }); return; }
+  const seg = timeline.segs.find(s => t < s.start + s.d) || timeline.segs[timeline.segs.length - 1];
+  renderStack(t, seg, t - seg.start);
+}
+
+let activeItems = [];
+function setActive(key, items){
+  if (activeVideos === key) return;
+  activeItems.forEach(it => { if (it.type === 'video') it.el.pause(); });
+  activeVideos = key; activeItems = items || [];
+  activeItems.forEach(it => { if (it.type === 'video'){ it.el.currentTime = 0; it.el.play().catch(() => {}); } });
+}
+
+async function ensureFonts(){
+  const fams = new Set(['Inter', 'Space Mono', 'IBM Plex Mono', 'Anek Bangla', 'Caveat', 'Playfair Display', 'Bebas Neue', state.titleFont, ...state.months.map(m => m.font)].filter(Boolean));
+  await Promise.all([...fams].map(f => document.fonts.load(`60px "${f}"`).catch(() => {})));
+}
+
+function loop(){
+  const t = (performance.now() - t0) / 1000;
+  if (t >= timeline.total){ render(timeline.total - 0.001); finish(); return; }
+  render(t);
+  $('#status').textContent = `${recorder ? 'Recording' : 'Playing'} · ${t.toFixed(1)} / ${timeline.total.toFixed(1)} s`;
+  raf = requestAnimationFrame(loop);
+}
+
+async function play(record = false){
+  if (playing){ stop(); return; }
+  if (!state.months.some(m => m.items.length)){ $('#status').textContent = 'Add photos to at least one month first (or load the demo).'; return; }
+  await ensureFonts();
+  timeline = buildTimeline();
+  playing = true;
+  $('#btnPlay').textContent = '■ Stop'; $('#btnRec').disabled = true; $('#btnDemo').disabled = true;
+  if (record) startRecording();
+  if (state.music){ state.music.el.currentTime = 0; state.music.el.play().catch(() => {}); }
+  t0 = performance.now();
+  raf = requestAnimationFrame(loop);
+}
+function stop(){
+  cancelAnimationFrame(raf);
+  playing = false; timeline = null; setActive(null, []);
+  if (state.music) state.music.el.pause();
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  $('#btnPlay').textContent = '▶ Play'; $('#btnRec').disabled = false; $('#btnDemo').disabled = false;
+  $('#status').textContent = 'Stopped.';
+  render();
+}
+function finish(){
+  const wasRec = !!recorder;
+  playing = false; setActive(null, []);
+  if (state.music) state.music.el.pause();
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  $('#btnPlay').textContent = '▶ Replay'; $('#btnRec').disabled = false; $('#btnDemo').disabled = false;
+  $('#status').textContent = wasRec ? 'Saving video…' : 'Done! Press Make video to save it.';
+  setTimeout(() => { if (!playing){ timeline = null; render(); } }, 2500);
+}
+
+/* ---------------- recording ---------------- */
+let audioCtx = null, audioDest = null;
+function startRecording(){
+  const stream = cv.captureStream(30);
+  if (state.music){
+    try {
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (!audioDest) audioDest = audioCtx.createMediaStreamDestination();
+      if (!state.music.src){ state.music.src = audioCtx.createMediaElementSource(state.music.el); state.music.src.connect(audioDest); state.music.src.connect(audioCtx.destination); }
+      audioCtx.resume();
+      audioDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+    } catch (e) { console.warn('audio capture failed', e); }
+  }
+  const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+  const mime = types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  const chunks = [];
+  recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
+    const ext = (recorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${state.title.replace(/[^\w\- ]+/g, '').trim() || 'year'}-recap.${ext}`;
+    a.click();
+    $('#status').textContent = `Video saved (${(blob.size / 1e6).toFixed(1)} MB, ${ext}).`;
+    recorder = null;
+  };
+  recorder.start(250);
+}
+
+/* ---------------- media loading ---------------- */
+function makeItem(file){
+  const url = URL.createObjectURL(file);
+  if (file.type.startsWith('video')){
+    const v = document.createElement('video');
+    v.src = url; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.addEventListener('loadeddata', () => { v.currentTime = Math.min(0.1, v.duration || 0); }, { once: true });
+    v.addEventListener('seeked', () => !playing && render());
+    return { type: 'video', el: v, url };
+  }
+  const img = new Image(); img.onload = () => !playing && render(); img.src = url;
+  return { type: 'image', el: img, url };
+}
+function addFiles(i, files){
+  const m = state.months[i];
+  const list = [...files].filter(f => /^(image|video)\//.test(f.type));
+  if (list.length) m.items = m.items.filter(x => !x.sample); // your photos replace the samples
+  const room = MAX_ITEMS - m.items.length;
+  list.slice(0, room).forEach(f => m.items.push(makeItem(f)));
+  if (list.length > room) $('#status').textContent = `${m.name}: kept the first ${MAX_ITEMS} items.`;
+  refreshMonth(i); render();
+}
+
+/* ---------------- editor UI ---------------- */
+const fontOptions = sel => Object.entries(FONT_GROUPS).map(([g, list]) =>
+  `<optgroup label="${g}">` + list.map(f => `<option value="${f}" style="font-family:'${f}'" ${f === sel ? 'selected' : ''}>${f}</option>`).join('') + `</optgroup>`
+).join('');
+
+function buildMonths(){
+  const host = $('#months'); host.innerHTML = '';
+  state.months.forEach((m, i) => {
+    const d = document.createElement('details'); d.className = 'month'; d.dataset.i = i;
+    if (i === 0) d.open = true;
+    d.innerHTML = `
+      <summary>
+        <div class="mcover"></div>
+        <div><div class="mname">${m.name}</div><div class="mcount"></div></div>
+        <span class="chev">›</span>
+      </summary>
+      <div class="mbody">
+        <div class="drop" tabindex="0">📸 Drop photos / videos here or click to choose <br><small>up to ${MAX_ITEMS}</small>
+          <input type="file" accept="image/*,video/*" multiple hidden></div>
+        <div class="thumbs"></div>
+        <label class="f">Text for ${m.name}<textarea data-k="text" placeholder="e.g. new year, new beginnings 🌱">${esc(m.text)}</textarea></label>
+        <div class="row">
+          <label class="f">Font<select data-k="font">${fontOptions(m.font)}</select></label>
+          <label class="f">Text size <span class="sz">${m.size}</span><input type="range" data-k="size" min="40" max="110" value="${m.size}"></label>
+          <label class="f">Speed <span class="spd">${m.speed}x</span><input type="range" data-k="speed" min="0.25" max="3" step="0.25" value="${m.speed}"></label>
+          <label class="f">Text color<input type="color" data-k="color" value="${m.color || '#ffffff'}"></label>
+        </div>
+      </div>`;
+    host.appendChild(d);
+
+    const drop = d.querySelector('.drop'), inp = drop.querySelector('input');
+    drop.onclick = () => inp.click();
+    drop.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && inp.click();
+    inp.onchange = () => { addFiles(i, inp.files); inp.value = ''; };
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addFiles(i, e.dataTransfer.files); };
+
+    d.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', async () => {
+      const k = el.dataset.k;
+      m[k] = (k === 'size' || k === 'speed') ? +el.value : el.value;
+      if (k === 'speed') d.querySelector('.spd').textContent = el.value + 'x';
+      if (k === 'size') d.querySelector('.sz').textContent = el.value;
+      if (k === 'font'){ el.style.fontFamily = `'${el.value}'`; await document.fonts.load(`60px "${el.value}"`).catch(() => {}); }
+      refreshMonth(i); if (!playing) previewMonth(i);
+    }));
+    d.querySelector('select[data-k=font]').style.fontFamily = `'${m.font}'`;
+    refreshMonth(i);
+  });
+}
+
+function refreshMonth(i){
+  const m = state.months[i], d = document.querySelector(`details.month[data-i="${i}"]`);
+  if (!d) return;
+  const cov = d.querySelector('.mcover');
+  cov.style.background = m.bg; const cm = m.items[0]; cov.style.backgroundImage = cm && cm.type === 'image' ? `url("${cm.url}")` : '';
+  cov.style.backgroundSize = 'cover'; cov.textContent = cm ? '' : '📷';
+  const n = m.items.length;
+  d.querySelector('.mcount').textContent = n ? `${n} item${n > 1 ? 's' : ''}${n < 7 ? ' · add ' + (7 - n) + '+ more' : ''}` : 'empty';
+  const th = d.querySelector('.thumbs'); th.innerHTML = '';
+  m.items.forEach((it, k) => {
+    const el = document.createElement('div'); el.className = 'thumb';
+    el.innerHTML = it.type === 'image' ? `<img src="${it.url}" alt="">` : `<video src="${it.url}" muted></video><span class="vid">▶ video</span>`;
+    const del = document.createElement('button'); del.textContent = '×'; del.title = 'Remove';
+    del.onclick = () => { m.items.splice(k, 1); refreshMonth(i); render(); };
+    const mv = document.createElement('div'); mv.className = 'mv';
+    mv.innerHTML = `<button title="Move left">‹</button><button title="Move right">›</button>`;
+    const [l, r] = mv.querySelectorAll('button');
+    l.onclick = () => { if (k > 0){ [m.items[k-1], m.items[k]] = [m.items[k], m.items[k-1]]; refreshMonth(i); render(); } };
+    r.onclick = () => { if (k < n - 1){ [m.items[k+1], m.items[k]] = [m.items[k], m.items[k+1]]; refreshMonth(i); render(); } };
+    el.append(del, mv); th.appendChild(el);
+  });
+}
+
+/* while editing a month's text, show a still frame of that month playing */
+let previewTimer = 0;
+function previewMonth(i){
+  const g = Math.floor(i / 2); if (!pairItems(g).length) return render();
+  const before = i % 2 ? state.months[i - 1].items.length : 0, u = PAIR_OPEN + before * pairPer(g) + 0.05;
+  timeline = buildTimeline();
+  const seg = timeline.segs.find(x => x.type === 'stack' && x.m === g);
+  renderStack(seg.start + u, seg, u);
+  timeline = null; setActive(null, []);
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => !playing && render(), 4000);
+}
+
+/* ---------------- global settings ---------------- */
+$('#gTitle').oninput = e => { state.title = e.target.value; render(); };
+$('#gZoom').oninput = e => { state.zoomShare = +e.target.value; $('#zoomVal').textContent = Math.round(state.zoomShare * 100) + '% of each photo'; };
+$('#gZL').oninput = e => { state.zoomLeft = e.target.value; };
+$('#gZR').oninput = e => { state.zoomRight = e.target.value; };
+$('#gNoteL').oninput = e => { state.noteLeft = e.target.value; render(); };
+$('#gNoteR').oninput = e => { state.noteRight = e.target.value; render(); };
+const tSel = $('#gTitleFont');
+tSel.innerHTML = '<option value="">Default for layout</option>' + fontOptions('');
+tSel.onchange = async e => { state.titleFont = e.target.value; tSel.style.fontFamily = e.target.value ? `'${e.target.value}'` : ''; if (e.target.value) await document.fonts.load(`60px "${e.target.value}"`).catch(() => {}); render(); };
+$('#gCharms').onchange = e => { state.charms = e.target.value === '1'; render(); };
+$('#gTheme').onchange = e => { state.theme = e.target.value; render(); };
+$('#gPer').oninput = e => { state.per = +e.target.value; $('#perVal').textContent = state.per.toFixed(2) + 's'; };
+$('#gHold').oninput = e => { state.hold = +e.target.value; $('#holdVal').textContent = state.hold.toFixed(1) + 's'; };
+$('#gMusic').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (state.music) state.music.el.pause();
+  state.music = { el: new Audio(URL.createObjectURL(f)) };
+  $('#status').textContent = `Music: ${f.name}`;
+};
+$('#btnPlay').onclick = () => play(false);
+$('#btnRec').onclick = () => {
+  if (!window.MediaRecorder || !cv.captureStream){ $('#status').textContent = 'This browser cannot record video. Try Chrome or Safari.'; return; }
+  play(true);
+};
+
+/* ---------------- demo photos ---------------- */
+const VIVID = ['#e83e9c','#45a59f','#2f4bf2','#8fce55','#ee7a33','#f5d33f','#d73a3a','#8a44f0','#5ab8f5','#f287b7','#1f9e5a','#ff9f1c'];
+async function loadSamples(){
+  const c = document.createElement('canvas'); c.width = 600; c.height = 720; const g = c.getContext('2d');
+  const hues = [210, 340, 100, 45, 320, 30, 150, 55, 25, 20, 270, 130];
+  const icons = [['⛄','☕','🧣','📚'],['💌','🍫','🌹','🎈'],['🌷','🌱','☔','🐝'],['🐣','🥚','🌼','🚲'],['🌸','🎓','🍰','🧺'],['☀️','🏖️','🍦','🕶️'],['🍉','🎆','🌊','🏕️'],['🌻','✈️','🗺️','📸'],['🍂','🎒','☕','📖'],['🎃','👻','🍁','🕯️'],['🍁','🥧','🧶','🎶'],['🎄','🎁','✨','🥂']];
+  state.months.forEach((m, i) => {
+    m.items = [];
+    const n = 7 + (i % 4);
+    for (let k = 0; k < n; k++){
+      // bold, clearly different solid colours so every photo is easy to tell apart
+      g.fillStyle = VIVID[(i * 5 + k) % VIVID.length]; g.fillRect(0, 0, 600, 720);
+      g.fillStyle = 'rgba(255,255,255,.9)'; g.font = `600 44px ${MONO}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      g.fillText(`${MONTHS[i].slice(0, 3).toLowerCase()} · ${k + 1}`, 36, 76);
+      g.fillStyle = '#000'; g.font = `200px ${EMO}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(icons[i][k % 4], 300, 390);
+      const img = new Image(); img.src = c.toDataURL('image/jpeg', .85);
+      m.items.push({ type: 'image', el: img, url: img.src, sample: true });
+      img.onload = () => !playing && render();
+    }
+  });
+  const texts = ['new year, new me 🌱','love is in the air','spring things','sunny days & bike rides','graduation season!','summer mode on','fireworks & beaches','road trip memories','back to the books','spooky season 👻','cozy & grateful','holidays with my favs'];
+  const fonts = ['Pacifico','Caveat','Dancing Script','Fredoka','Playfair Display','Lobster','Permanent Marker','Shadows Into Light','Quicksand','Amatic SC','Gloria Hallelujah','Pacifico'];
+  state.months.forEach((m, i) => { m.text = texts[i]; m.font = fonts[i]; });
+  await ensureFonts();
+  buildMonths(); render();
+  $('#status').textContent = 'Sample photos loaded — press Play! Add your own photos to replace them.';
+}
+$('#btnDemo').onclick = loadSamples;
+
+/* ---------------- boot ---------------- */
+buildMonths();
+render();
+loadSamples();
+document.fonts.ready.then(() => render());
+</script>
+</body>
+</html>
