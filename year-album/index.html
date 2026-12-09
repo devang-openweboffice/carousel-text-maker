@@ -69,6 +69,10 @@ details[open] .chev{transform:rotate(90deg)}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
 .thumb button{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;line-height:20px;padding:0;cursor:pointer}
 .thumb .vid{position:absolute;bottom:3px;left:4px;color:#fff;font-size:11px;text-shadow:0 1px 2px #000}
+.thumb .star{left:3px;right:auto;background:rgba(0,0,0,.45);color:#ffd84d;font-size:13px}
+.thumb.main{outline:3px solid #ffd84d;outline-offset:-3px}
+.mainrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mainrow .hint{font-size:12px;color:var(--muted)}
 .thumb .mv{position:absolute;bottom:3px;right:3px;display:flex;gap:2px}
 .thumb .mv button{position:static;width:18px;height:18px;font-size:10px;line-height:18px}
 .preview{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;align-items:center;gap:14px}
@@ -213,7 +217,18 @@ const PAIRS = [
   ['september - october', 'sept - oct', 0.270, 0.802],
   ['november - december', 'nov - dec', 0.729, 0.802]
 ].map(([cap, lab, x, y], g) => ({ cap, lab, x, y, a: 2*g, b: 2*g + 1 }));
-const pairItems = g => [...state.months[PAIRS[g].a].items, ...state.months[PAIRS[g].b].items];
+/* play order for a pair. A month's main image plays last in that month; the pair rests on the
+   later month's main image (or the earlier month's, if only that one is set) */
+function pairSeq(g){
+  const ai = PAIRS[g].a, bi = PAIRS[g].b;
+  const a = state.months[ai].items.map(it => ({ it, mi: ai })), b = state.months[bi].items.map(it => ({ it, mi: bi }));
+  const am = a.find(x => x.it.main), bm = b.find(x => x.it.main);
+  const aRest = a.filter(x => x !== am), bRest = b.filter(x => x !== bm);
+  if (bm) return [...aRest, ...(am ? [am] : []), ...bRest, bm];
+  if (am) return [...aRest, ...bRest, am];
+  return [...a, ...b];
+}
+const pairItems = g => pairSeq(g).map(x => x.it);
 /* seconds per photo for a pair: average of its two months (each month's Speed applies) */
 function pairPer(g){
   const A = state.months[PAIRS[g].a], B = state.months[PAIRS[g].b], n = A.items.length + B.items.length;
@@ -295,7 +310,7 @@ function renderStack(t, seg, u){
   L.zoomBox(g, r, zt, cap);
   // the month that is playing: its name above the frame, its text (in its font) below
   const A = state.months[PAIRS[g].a], B = state.months[PAIRS[g].b];
-  const cur = Math.min(n - 1, Math.floor(Math.max(0, zt) / per)), m = (cur < A.items.length || !B.items.length) ? A : B;
+  const cur = Math.min(n - 1, Math.floor(Math.max(0, zt) / per)), m = state.months[pairSeq(g)[cur].mi];
   if (cap > 0){
     ctx.save(); ctx.globalAlpha = cap; ctx.fillStyle = T.ink; ctx.textBaseline = 'alphabetic';
     ctx.font = `400 26px "IBM Plex Mono", ${MONO}`; ctx.textAlign = 'left'; ctx.fillText(lc(m.name), r.x, r.y - 18);
@@ -553,6 +568,20 @@ function makeItem(file){
   const img = new Image(); img.onload = () => !playing && render(); img.src = url;
   return { type: 'image', el: img, url };
 }
+function setMain(i, item){
+  const m = state.months[i];
+  m.items.forEach(x => { x.main = false; });
+  if (item) item.main = true;
+  refreshMonth(i); render();
+}
+function addMainFile(i, file){
+  if (!file || !/^(image|video)\//.test(file.type)) return;
+  const m = state.months[i];
+  m.items = m.items.filter(x => !x.sample);
+  const it = makeItem(file);
+  m.items.push(it);            // a main image may go one over the 10-item limit
+  setMain(i, it);
+}
 function addFiles(i, files){
   const m = state.months[i];
   const list = [...files].filter(f => /^(image|video)\//.test(f.type));
@@ -583,6 +612,11 @@ function buildMonths(){
         <div class="drop" tabindex="0">📸 Drop photos / videos here or click to choose <br><small>up to ${MAX_ITEMS}</small>
           <input type="file" accept="image/*,video/*" multiple hidden></div>
         <div class="thumbs"></div>
+        <div class="mainrow">
+          <button type="button" class="b mainbtn">⭐ Upload main image</button>
+          <input type="file" class="mainin" accept="image/*,video/*" hidden>
+          <span class="hint">or tap ☆ on a photo above. The main image plays last and stays in the grid.</span>
+        </div>
         <label class="f">Text for ${m.name}<textarea data-k="text" placeholder="e.g. new year, new beginnings 🌱">${esc(m.text)}</textarea></label>
         <div class="row">
           <label class="f">Font<select data-k="font">${fontOptions(m.font)}</select></label>
@@ -597,6 +631,9 @@ function buildMonths(){
     drop.onclick = () => inp.click();
     drop.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && inp.click();
     inp.onchange = () => { addFiles(i, inp.files); inp.value = ''; };
+    const mainIn = d.querySelector('.mainin');
+    d.querySelector('.mainbtn').onclick = () => mainIn.click();
+    mainIn.onchange = () => { addMainFile(i, mainIn.files[0]); mainIn.value = ''; };
     drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
     drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addFiles(i, e.dataTransfer.files); };
@@ -618,13 +655,13 @@ function refreshMonth(i){
   const m = state.months[i], d = document.querySelector(`details.month[data-i="${i}"]`);
   if (!d) return;
   const cov = d.querySelector('.mcover');
-  cov.style.background = m.bg; const cm = m.items[0]; cov.style.backgroundImage = cm && cm.type === 'image' ? `url("${cm.url}")` : '';
+  cov.style.background = m.bg; const cm = m.items.find(x => x.main) || m.items[0]; cov.style.backgroundImage = cm && cm.type === 'image' ? `url("${cm.url}")` : '';
   cov.style.backgroundSize = 'cover'; cov.textContent = cm ? '' : '📷';
   const n = m.items.length;
   d.querySelector('.mcount').textContent = n ? `${n} item${n > 1 ? 's' : ''}${n < 7 ? ' · add ' + (7 - n) + '+ more' : ''}` : 'empty';
   const th = d.querySelector('.thumbs'); th.innerHTML = '';
   m.items.forEach((it, k) => {
-    const el = document.createElement('div'); el.className = 'thumb';
+    const el = document.createElement('div'); el.className = 'thumb' + (it.main ? ' main' : '');
     el.innerHTML = it.type === 'image' ? `<img src="${it.url}" alt="">` : `<video src="${it.url}" muted></video><span class="vid">▶ video</span>`;
     const del = document.createElement('button'); del.textContent = '×'; del.title = 'Remove';
     del.onclick = () => { m.items.splice(k, 1); refreshMonth(i); render(); };
@@ -633,7 +670,10 @@ function refreshMonth(i){
     const [l, r] = mv.querySelectorAll('button');
     l.onclick = () => { if (k > 0){ [m.items[k-1], m.items[k]] = [m.items[k], m.items[k-1]]; refreshMonth(i); render(); } };
     r.onclick = () => { if (k < n - 1){ [m.items[k+1], m.items[k]] = [m.items[k], m.items[k+1]]; refreshMonth(i); render(); } };
-    el.append(del, mv); th.appendChild(el);
+    const star = document.createElement('button'); star.className = 'star';
+    star.textContent = it.main ? '★' : '☆'; star.title = it.main ? 'Main image (tap to unset)' : 'Make this the main image';
+    star.onclick = () => setMain(i, it.main ? null : it);
+    el.append(del, mv, star); th.appendChild(el);
   });
 }
 
@@ -641,7 +681,7 @@ function refreshMonth(i){
 let previewTimer = 0;
 function previewMonth(i){
   const g = Math.floor(i / 2); if (!pairItems(g).length) return render();
-  const before = i % 2 ? state.months[i - 1].items.length : 0, u = PAIR_OPEN + before * pairPer(g) + 0.05;
+  const before = Math.max(0, pairSeq(g).findIndex(x => x.mi === i)), u = PAIR_OPEN + before * pairPer(g) + 0.05;
   timeline = buildTimeline();
   const seg = timeline.segs.find(x => x.type === 'stack' && x.m === g);
   renderStack(seg.start + u, seg, u);
